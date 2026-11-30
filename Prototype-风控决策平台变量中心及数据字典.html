@@ -1035,10 +1035,10 @@ const USERS=[
  ['demo_user_07','风控分析组',['风控分析'],'demo_user_04','2026-11-12 15:05:30','2026-11-16 14:11:09',true],
  ['risk_b','风控部',['风控分析'],'demo_user_04','2026-11-04 11:05:44','--',false],
  ['demo_user_03','研发部',['研发审核员'],'demo_user_04','2026-11-03 11:10:26','2026-11-19 09:40:37',true],
- ['sync_he','研发部',['同步巡检员'],'demo_user_04','2026-11-03 11:14:20','2026-11-19 08:30:12',true],
- ['dev_zhang','研发部',['研发审核员'],'demo_user_04','2026-11-24 10:08:12','2026-11-24 10:30:05',true],
+ ['demo_user_12','研发部',['同步巡检员'],'demo_user_04','2026-11-03 11:14:20','2026-11-19 08:30:12',true],
+ ['demo_user_11','研发部',['研发审核员'],'demo_user_04','2026-11-24 10:08:12','2026-11-24 10:30:05',true],
  ['demo_user_08','研发部',['跑批巡检员'],'demo_user_04','2026-11-03 11:11:58','2026-11-18 22:05:14',true],
- ['yy_chen','运营部',['告警查看员'],'demo_user_04','2026-11-05 14:45:03','2026-11-15 10:30:26',true],
+ ['demo_user_13','运营部',['告警查看员'],'demo_user_04','2026-11-05 14:45:03','2026-11-15 10:30:26',true],
  ['demo_user_09','运营部',['告警查看员'],'demo_user_04','2026-11-05 14:46:17','2026-11-08 09:01:44',false]
 ].map(x=>({acc:x[0],dept:x[1],roles:x[2],by:x[3],ct:x[4],last:x[5],on:x[6]}));
 const roleUsers=n=>USERS.filter(u=>u.roles.includes(n)).length;
@@ -2141,6 +2141,11 @@ return {nav(h){if(__h==='#'+h)return;__h='#'+h;route()},unmount(){__ac.abort();_
 }
 
 /* ==== 页面应用：权限管理（资源管理、角色管理、用户管理、日志管理；结构照搬 UAT 权限系统后台，2026-11-19） ==== */
+const dataResources={row:[{name:'因子状态',code:'factorStatus',sort:1,on:true,api:'/demo/factor-status',note:'',ranges:{全部:'全部',指定:'指定'},created:'2026-11-30 00:00:00',creator:'系统管理员',linked:true}],col:[]};
+function roleRangeOptions(resourceName){
+ const resource=dataResources.row.find(x=>x.linked&&resourceName==='因子状态');
+ return resource?['全部','指定'].map(key=>[key,resource.ranges[key]]):[['全部','全部'],['指定','指定']];
+}
 function mount_sysmgmt(__root,__start,__nav){
 const __ac=new AbortController();
 const addEventListener=(t,f)=>window.addEventListener(t,f,{signal:__ac.signal});
@@ -2278,7 +2283,7 @@ function grantModal(n){const G=GRANT[n],ids=new Set(G.ids),scope=JSON.parse(JSON
   const allIds=RES.filter(x=>x.sys===sys).flatMap(x=>rDesc(x)),allOn=allIds.every(i=>ids.has(i));
   return `<div class="radio-row" style="margin-bottom:14px">${SYSTEMS.map(sy=>`<label><input type="radio" name="gSys" value="${sy}"${sy===sys?' checked':''}>${sy}</label>`).join('')}</div>
   <div class="gwrap"><div class="gmain"><table class="tbl ptbl"><colgroup><col style="width:56px"><col style="width:220px">${SCOPE_COLS.map(()=>'<col style="width:150px">').join('')}</colgroup><thead><tr><th><input type="checkbox" data-gall${allOn?' checked':''} title="全选"></th><th>菜单项</th>${SCOPE_COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>
-  ${rows.map(([x,d])=>{const on=ids.has(x.id),part=!on&&rDesc(x).some(i=>ids.has(i));return `<tr><td><input type="checkbox" data-gck="${x.id}"${on?' checked':''}${part?' data-part="1"':''}></td><td class="l"><span style="display:inline-block;width:${d*18}px"></span>${x.children.length?`<button class="exp" data-gx="${x.id}" type="button">${open.has(x.id)?'▾':'▸'}</button>`:'<span class="exp-sp"></span>'}${esc(x.name)}${x.type==='按钮'?' <span class="tag">按钮</span>':''}</td>${SCOPE_COLS.map(c=>{if(!x.scope.includes(c))return '<td></td>';const v=cell(x.id,c),sp=on&&v.mode==='指定',cur=pick&&pick[0]===x.id&&pick[1]===c;return `<td><div class="gsc"><select class="sel sm" data-gsc="${x.id}|${c}"${on?'':' disabled'}>${['全部','指定'].map(o=>`<option${v.mode===o?' selected':''}>${o}</option>`).join('')}</select><button type="button" class="gmore${cur?' cur':''}" data-gmore="${x.id}|${c}"${sp?'':' disabled'} title="${sp?esc(v.vals.join('、')||'未选择'):''}">…</button></div></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>${sideHtml()}</div>`};
+  ${rows.map(([x,d])=>{const on=ids.has(x.id),part=!on&&rDesc(x).some(i=>ids.has(i));return `<tr><td><input type="checkbox" data-gck="${x.id}"${on?' checked':''}${part?' data-part="1"':''}></td><td class="l"><span style="display:inline-block;width:${d*18}px"></span>${x.children.length?`<button class="exp" data-gx="${x.id}" type="button">${open.has(x.id)?'▾':'▸'}</button>`:'<span class="exp-sp"></span>'}${esc(x.name)}${x.type==='按钮'?' <span class="tag">按钮</span>':''}</td>${SCOPE_COLS.map(c=>{if(!x.scope.includes(c))return '<td></td>';const v=cell(x.id,c),sp=on&&v.mode==='指定',cur=pick&&pick[0]===x.id&&pick[1]===c;return `<td><div class="gsc"><select class="sel sm" data-gsc="${x.id}|${c}"${on?'':' disabled'}>${roleRangeOptions(c).map(([o,label])=>`<option value="${esc(o)}"${v.mode===o?' selected':''}>${esc(label)}</option>`).join('')}</select><button type="button" class="gmore${cur?' cur':''}" data-gmore="${x.id}|${c}"${sp?'':' disabled'} title="${sp?esc(v.vals.join('、')||'未选择'):''}">…</button></div></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>${sideHtml()}</div>`};
  const set=(id,on)=>{rDesc(RBY[id]).forEach(i=>{if(on){ids.add(i);const s=scope[i]||{};RBY[i].scope.forEach(c=>s[c]=s[c]&&s[c].mode?s[c]:SC_ALL());scope[i]=s}else{ids.delete(i);if(pick&&pick[0]===i)pick=null}});if(on)for(let p=RPARENT[id];p;p=RPARENT[p])ids.add(p)};
  openModal('权限设置',body(),[['取 消'],['确 定',()=>{
   const bad=[...ids].map(i=>RBY[i]).filter(x=>x&&x.scope.some(c=>{const v=cell(x.id,c);return v.mode==='指定'&&!v.vals.length}));
@@ -2416,7 +2421,52 @@ $('mClose').onclick=closeModal;$('mask').onclick=e=>{if(e.target.id==='mask')clo
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 /* ---------- 路由 ---------- */
-const PAGES={resource:renderRes,role:renderRole,dept:renderDept,user:renderUser,log:renderLog};
+let dataTab='row';
+for(const key of ['row','col']){
+ S[key]={q:{code:'',name:'',from:'',to:''},page:1,size:10};
+ DRAW[key]=renderDataResource;
+}
+function renderDataResource(){
+ const key=dataTab,row=key==='row',label=row?'行资源':'列资源',st=S[key],q=st.q;
+ const items=dataResources[key].filter(x=>x.code.toLowerCase().includes(q.code.toLowerCase())&&x.name.includes(q.name)&&inDate(x.created,q.from,q.to)).sort((a,b)=>a.sort-b.sort);
+ const heads=['数据资源名称','编码',...(row?['数据范围','API地址','排序号','备注']:['备注','排序号']),'创建人','创建时间','修改人','修改时间','状态','操作'];
+ const input=(k,placeholder='请输入')=>'<input class="inp" name="'+k+'" placeholder="'+placeholder+'" value="'+esc(q[k])+'">';
+ $('view').innerHTML=`<div class="toolbar" role="tablist"><button class="btn ${row?'primary':''}" role="tab" aria-selected="${row}" data-dr-tab="row">行资源</button><button class="btn ${row?'':'primary'}" role="tab" aria-selected="${!row}" data-dr-tab="col">列资源</button></div>
+ <form class="filter" id="drSearch">${field('编码',input('code'))}${field('资源名称',input('name'))}${field('创建日期',dateRange('drFrom','drTo',q.from,q.to))}<button class="btn primary">查 询</button><button type="button" class="btn" id="drReset">重 置</button></form>
+ <div class="toolbar"><button class="btn primary" id="drAdd">新增${label}</button></div>
+ <div style="overflow:auto"><table class="tbl"><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${slicePage(items,key).map(x=>{
+ const vals=[x.name,x.code,...(row?[Object.values(x.ranges).join(' / '),x.api,x.sort,x.note]:[x.note,x.sort]),x.creator,x.created,x.editor,x.updated,x.on?'开启':'关闭'];
+ const i=dataResources[key].indexOf(x);
+ return '<tr>'+vals.map(v=>'<td>'+esc(v)+'</td>').join('')+'<td><button class="btn link" data-dr-edit="'+i+'">编辑</button> <button class="btn link" data-dr-delete="'+i+'"'+(x.linked||x.on?' disabled':'')+'>删除</button></td></tr>';
+ }).join('')||'<tr><td colspan="'+heads.length+'"><div class="empty">暂无数据</div></td></tr>'}</tbody></table></div>${pager(items.length,key)}`;
+ $('view').querySelectorAll('[data-dr-tab]').forEach(b=>b.onclick=()=>{dataTab=b.dataset.drTab;renderDataResource()});
+ $('drSearch').onsubmit=e=>{e.preventDefault();const d=new FormData(e.currentTarget);st.q={code:d.get('code').trim(),name:d.get('name').trim(),from:$('drFrom').value,to:$('drTo').value};st.page=1;renderDataResource()};
+ $('drReset').onclick=()=>{st.q={code:'',name:'',from:'',to:''};st.page=1;renderDataResource()};
+ $('drAdd').onclick=()=>dataResourceForm(key);
+ $('view').querySelectorAll('[data-dr-edit]').forEach(b=>b.onclick=()=>dataResourceForm(key,dataResources[key][+b.dataset.drEdit]));
+ $('view').querySelectorAll('[data-dr-delete]').forEach(b=>b.onclick=()=>{const i=+b.dataset.drDelete;confirmBox('删除','确定删除该数据资源？',()=>{dataResources[key].splice(i,1);renderDataResource()})});
+}
+function dataResourceForm(key,item){
+ const row=key==='row',label=row?'行资源':'列资源',x=item||{name:'',code:'',on:true,sort:'',api:'',note:'',ranges:{}};
+ const ctl=(k,type='text')=>`<input class="inp" id="dr-${k}" type="${type}" value="${esc(x[k])}">`;
+ const types=['全部','本级及其下级','仅自己','指定','指定及其下级'];
+ const ranges=()=>{const table=$('dr-ranges');const hasApi=$('dr-api').value.trim();table.innerHTML=`<thead><tr><th><input type="checkbox" aria-label="全选"${hasApi?'':' disabled'}></th><th>类型</th><th>显示名称</th></tr></thead><tbody>${hasApi?types.map(t=>`<tr><td><input type="checkbox" data-dr-range="${t}"${Object.hasOwn(x.ranges,t)?' checked':''}></td><td>${t}</td><td><input class="inp" placeholder="显示名称为2-20个字符" value="${esc(x.ranges[t]||'')}"></td></tr>`).join(''):'<tr><td colspan="3">暂无数据</td></tr>'}</tbody>`;table.querySelector('thead input').onchange=e=>table.querySelectorAll('[data-dr-range]').forEach(c=>c.checked=e.target.checked)};
+ const status=field('状态',tsw(x.on,'id="dr-on"'));
+ const sort=field('排序号',ctl('sort',row?'number':'text'),true);
+ openModal((item?'编辑':'新增')+label,`<div class="form-grid">${field('资源名称',ctl('name'),true)}${field('编码',ctl('code'),true)}${row?status+sort:sort+status}${row?field('API地址',ctl('api'),true):''}${field('备注',ctl('note'))}${row?field('数据范围','<table class="tbl" id="dr-ranges"></table>',true):''}</div>`,[['取 消'],['确 定',()=>{
+  const get=k=>$('dr-'+k).value.trim(),name=get('name'),code=get('code'),sort=get('sort'),api=row?get('api'):'',chosen={};
+  if(row)$('dr-ranges').querySelectorAll('[data-dr-range]:checked').forEach(c=>chosen[c.dataset.drRange]=c.closest('tr').querySelector('td:last-child input').value.trim());
+  if(!name||!code||!/^\d+$/.test(sort)||(row&&(!api||!Object.keys(chosen).length||Object.values(chosen).some(v=>v.length<2||v.length>20)))){toast('请填写必填项并校验显示名称');return false}
+  if(dataResources[key].some(r=>r!==item&&r.code===code)){toast('编码已存在');return false}
+  if(item?.linked&&(name!==item.name||code!==item.code||$('dr-on').getAttribute('aria-pressed')!=='true'||!chosen.全部||!chosen.指定||Object.keys(chosen).length!==2)){toast('因子管理已关联因子状态，请保留资源标识及全部、指定两个范围');return false}
+  Object.assign(x,{name,code,sort:+sort,api,note:get('note'),ranges:chosen,on:$('dr-on').getAttribute('aria-pressed')==='true',updated:NOW(),editor:PERM_DB.demo.role});
+  if(!item){x.created=x.updated;x.creator=x.editor;dataResources[key].push(x)}
+  renderDataResource();
+ },1]]);
+ $('dr-on').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);b.querySelector('span').textContent=on?'开启':'关闭'};
+ if(row){ranges();$('dr-api').onchange=ranges}
+}
+const PAGES={resource:renderRes,dataResource:renderDataResource,role:renderRole,dept:renderDept,user:renderUser,log:renderLog};
 function route(){const k=(__h.slice(1)||'resource').split('/')[0];(PAGES[k]||renderRes)()}
 function go(h){if(__h==='#'+h)route();else{__h='#'+h;__notify();route()}}
 function report(){if(__notify)__notify()}
@@ -2677,7 +2727,8 @@ const RP_MENU=[
  {name:'BI 中心',key:'bi-center'},
  {name:'策略中心',key:'strategy-center'}
 ];
-const PM_MENU=['dept-manage','user-manage','role-permission','resource-manage','audit-log'];
+RP['data-resource']={icon:'▣',name:'数据资源',app:'sysmgmt',kind:'dataResource',users:'系统管理员'};
+const PM_MENU=['dept-manage','user-manage','role-permission','resource-manage','data-resource','audit-log'];
 const PM_KEYS=new Set(PM_MENU);
 
 const NAV_ICO={pulse:'M3 12h4l3-8 4 16 3-8h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4ZM10 21h4',sync:'M4 12a8 8 0 0 1 13.7-5.6M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6M4 20v-5h5',qshield:'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6ZM8 12l3 3 5-6',variable:'M5 4c-2 4-2 12 0 16M19 4c2 4 2 12 0 16M9 9l6 6M15 9l-6 6',source:'M4 6h16v4H4zM4 14h16v4H4zM8 8h.01M8 16h.01',table:'M4 5h16v14H4zM4 10h16M10 10v9',bolt:'M13 3 5 14h6l-1 7 8-11h-6z',grid:'M4 4h7v7H4zM15 4h5v5h-5zM4 15h5v5H4zM13 13h7v7h-7z',link:'M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1',sliders:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',book:'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4ZM5 16a4 4 0 0 1 4-4h10M9 8h6',database:'M12 3C7 3 4 5 4 7s3 4 8 4 8-2 8-4-3-4-8-4Zm-8 4v5c0 2 3 4 8 4s8-2 8-4V7M4 12v5c0 2 3 4 8 4s8-2 8-4v-5',box:'m12 3 9 5v10l-9 5-9-5V8Zm-9 5 9 5 9-5m-9 5v10',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4 4',edit:'M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0',tag:'M3 12V4h8l10 10-8 8ZM7.5 7.5h.01',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',chart:'M4 20h17M7 16V9m5 7V4m5 12v-5',flow:'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9',shield:'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6ZM8 12l3 3 5-6',lock:'M6 11h12v10H6ZM8 11V7a4 4 0 0 1 8 0v4',dept:'M4 4h7v7H4zM15 4h5v5h-5zM4 15h5v5H4zM13 13h7v7h-7z',role:'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z',res:'M4 7h16M4 17h16M8 4v6m8 4v6',clock:'M12 8v5l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',caret:'m9 6 6 6-6 6'};
@@ -2695,7 +2746,7 @@ function menuPath(menu,key){const out=[];(function walk(items,trail){for(const i
 /* ---- 渲染（沿用原后台原型的通用系统框架） ---- */
 /* 菜单权限：没有菜单权限（即查询权限）就不显示这个菜单；当前用户是「原型演示设置」里选的用户 */
 const MENU_RES={'factor-query':11,'factor-value':13,'data-dict':21};
-const PM_RES={'dept-manage':8,'user-manage':6,'role-permission':5,'resource-manage':4,'audit-log':7};
+const PM_RES={'dept-manage':8,'user-manage':6,'role-permission':5,'resource-manage':4,'data-resource':4,'audit-log':7};
 function pageAllowed(k){if(k==='-')return true;const acc=PERM_DB.demo.role;if(MENU_RES[k])return PERM_DB.resOf(acc).has(MENU_RES[k]);if(PM_RES[k])return PERM_DB.resOf(acc).has(PM_RES[k]);
  const u=PERM_DB.USERS.find(x=>x.acc===acc);if(!u||!u.on)return false;return u.roles.some(n=>{const r=PERM_DB.ROLES.find(x=>x.name===n);const a=r&&r.on&&PERM_DB.PAGE_ROLES[n];return a==='*'||(Array.isArray(a)&&a.includes(k))})}
 const firstAllowed=()=>{const ks=[];(function walk(items){items.forEach(it=>{if(typeof it==='string'){if(it!=='-')ks.push(it)}else if(it.key)ks.push(it.key);else walk(it.children)})})(RP_MENU);return ks.find(k=>pageAllowed(k)&&!(RP[k]||{}).later)||ks.find(pageAllowed)};
@@ -2717,7 +2768,7 @@ function updateChrome(){const st=sysState['risk-platform'];
  app.querySelectorAll('.sys-menu li').forEach(li=>{const b=li.querySelector(':scope>[data-sys-go]');if(b)li.classList.toggle('selected',b.dataset.sysGo.split('/').pop()===st.key)});
  app.querySelectorAll('.sys-menu li.sub').forEach(li=>{const b=li.querySelector(':scope>[data-sys-toggle]');li.classList.toggle('has-sel',!!b&&menuPath(SYS[curSys()].menu,st.key).includes(b.dataset.sysToggle.split('|')[1]))});document.getElementById('sysTitle').textContent=RP[st.key].name;document.getElementById('sysCrumb').innerHTML=crumbHtml();document.title=RP[st.key].name+' · '+SYS[curSys()].name}
 const APP_ROOT={factor:'pg-factor',sysmgmt:'pg-sysmgmt',dict:'pg-dict'},APP_CLASS={"factor": "", "sysmgmt": "", "dict": ""};
-const APP_KIND={factor:{list:'factor-query',value:'factor-value',_:'factor-query'},sysmgmt:{resource:'resource-manage',dept:'dept-manage',user:'user-manage',role:'role-permission',log:'audit-log',_:'resource-manage'},dict:{list:'data-dict',_:'data-dict'}};
+const APP_KIND={factor:{list:'factor-query',value:'factor-value',_:'factor-query'},sysmgmt:{resource:'resource-manage',dataResource:'data-resource',dept:'dept-manage',user:'user-manage',role:'role-permission',log:'audit-log',_:'resource-manage'},dict:{list:'data-dict',_:'data-dict'}};
 const MOUNT={factor:mount_factor,sysmgmt:mount_sysmgmt,dict:mount_dict};
 let mounted=null;// {app, api}
 function localHash(){const st=sysState['risk-platform'],p=RP[st.key];return p.kind+(st.sub?'/'+st.sub:'')}
@@ -2739,7 +2790,7 @@ function render(){const sid=curSys(),S=SYS[sid],st=ST,p=RP[st.key];
 let currentRoute='';
 const routeOf=()=>{const st=sysState['risk-platform'];return st.key+(st.sub?'/'+st.sub:'')};
 /* 原型演示设置：样式沿用菜单结构原型（侧栏底部按钮 + 浮层） */
-const DEMO_IDS=[['系统管理员','demo_user_04'],['风控产品经理','demo_user_05'],['风控分析','demo_user_02'],['研发审核员','dev_zhang'],['跑批巡检员','demo_user_08'],['同步巡检员','sync_he'],['告警查看员','yy_chen']];
+const DEMO_IDS=[['系统管理员','demo_user_04'],['风控产品经理','demo_user_05'],['风控分析','demo_user_02'],['研发审核员','demo_user_11'],['跑批巡检员','demo_user_08'],['同步巡检员','demo_user_12'],['告警查看员','demo_user_13']];
 function demoPopHtml(){const d=PERM_DB.demo;return `<div class="sys-demo-pop" id="sysDemoPop" role="dialog" aria-label="原型演示设置"><h3>演示身份</h3><div class="sys-demo-list">${DEMO_IDS.map(([n,acc])=>`<button class="sys-opt${acc===d.role?' on':''}" type="button" data-demo-user="${acc}"><span>${n}<em>${acc}</em></span><span>${acc===d.role?'✓':''}</span></button>`).join('')}</div><h3>登录活跃表 11-10 数据</h3>${[[true,'未更新（输出检查未通过）'],[false,'已更新']].map(([v,l])=>`<button class="sys-opt${d.lag===v?' on':''}" type="button" data-demo-lag="${v?1:0}"><span>${l}</span><span>${d.lag===v?'✓':''}</span></button>`).join('')}<p class="sys-demo-note">切换身份后，菜单、按钮和能看到的数据按该身份在「权限管理 › 角色管理 › 权限设置」中的授权显示。</p></div>`}
 function demoApply(){unmountApp();render()}
 function switchHtml(sid){return `<div class="system-switch" id="systemSwitch"><button class="system-switch-btn" type="button" data-sys-switch title="切换系统" aria-label="切换系统"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9S14.4 18.5 12 21M12 3C9.6 5.5 8.4 8.5 8.4 12s1.2 6.5 3.6 9"/></svg></button><div class="system-menu" role="menu">${Object.entries(SYS).map(([id,x])=>`<button class="system-option${id===sid?' active':''}" type="button" data-sys-pick="${id}" role="menuitem"${id==='perm'&&!PM_MENU.some(pageAllowed)?' disabled title="当前用户没有权限管理系统的权限"':''}><span>${x.name}</span><span class="system-check">✓</span></button>`).join('')}</div></div>`}
