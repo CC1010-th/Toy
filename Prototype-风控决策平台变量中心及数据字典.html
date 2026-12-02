@@ -234,8 +234,18 @@ body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFon
 #pg-factor .msel{position:relative;display:inline-block;width:380px;max-width:100%}
 #pg-factor .msel-box{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;min-height:36px;padding:4px 28px 4px 8px;border:1px solid #dce3ed;border-radius:5px;background:#fff;color:#17243b;font:inherit;text-align:left;cursor:pointer;position:relative}
 #pg-factor .msel.open .msel-box{border-color:#3268ed}
-#pg-factor .flt-wrap{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-#pg-factor .flt-it{display:flex;align-items:flex-start;gap:12px}#pg-factor .flt-it .grp-lab{min-width:64px;line-height:36px;white-space:nowrap;margin:0}#pg-factor .flt-it .msel{width:520px}
+#pg-factor #cfgBox .form-row{grid-template-columns:138px minmax(0,1fr);gap:12px}
+#pg-factor #cfgBox .form-row>.lab{padding-top:8px;font-size:14px;line-height:20px}
+#pg-factor #cfgBox .ctl{font-size:13px}
+#pg-factor #cfgBox .grp-lab{color:#52627a;font-size:13px;margin:0}
+#pg-factor #cfgBox .cfg-sel{height:36px!important;line-height:34px;font-size:13px}
+#pg-factor #cfgBox .flt-wrap{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;width:100%}
+#pg-factor .flt-it{display:flex;align-items:flex-start;gap:8px;min-width:0}
+#pg-factor #cfgBox .flt-it .grp-lab{min-width:64px;line-height:36px;white-space:nowrap}
+#pg-factor .flt-it .msel{flex:1;min-width:0}
+#pg-factor .flt-pair{display:flex;flex-wrap:wrap;gap:8px 16px}
+#pg-factor .flt-pair .flt-it{flex:1 1 230px}
+#pg-factor #cfgBox .flt-it .msel-tag{font-size:13px;max-width:100%;height:auto;min-height:24px;overflow-wrap:anywhere}
 #pg-factor .msel-w528{display:contents}#pg-factor .msel-w528>.msel{width:688px;max-width:100%}
 #pg-factor .msel-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border:1px solid #c8d9ff;background:#edf2ff;color:#4476e2;border-radius:5px;font-size:12px}
 #pg-factor .msel-panel{display:none;position:absolute;left:0;top:100%;margin-top:4px;min-width:100%;max-height:260px;overflow:auto;z-index:45;background:#fff;border:1px solid #dce3ef;border-radius:8px;box-shadow:0 8px 24px rgba(23,36,59,.14);padding:6px 0}
@@ -1783,7 +1793,7 @@ function drawCfg(f){const form=S.edit.form,c=form.cfg;normSlices(c);const avail=
   <div class="fs-panel"><div class="fp-top"><span class="kw-wrap"><input class="inp" id="fPkw" placeholder="搜索字段名或中文名" value="${esc(FP.kw)}" autocomplete="off"><button type="button" class="kw-x" aria-label="清除" title="清除">×</button></span><span class="fp-cnt" id="fPcnt"></span><button class="link" id="fPclr" type="button">清空已选</button><button class="btn sm primary" id="fPok" type="button">完成</button></div><div class="fs-list" id="fPlist"></div></div></div></div></div>
  <div class="form-row"><div class="lab">4 统计方式<i>*</i></div><div class="ctl">${STATS.map(([k,l])=>rd('stat',k,c.stat===k,l)).join('')}${c.stat==='ratio'?`<span class="sep"></span><span class="grp-lab">分子</span><select class="sel cfg-sel" data-k="num">${opt(avOpt,c.num,'请选择')}</select><span class="grp-lab">分母</span><select class="sel cfg-sel" data-k="den">${opt(avOpt,c.den,'请选择')}</select>`:''}</div></div>
  <div class="form-row"><div class="lab">5 统计周期 / 窗口</div><div class="ctl">${PERIODS.map(p=>rd('period',p[0],c.period===p[0],p[1])).join('')}<span class="sep"></span><span class="grp-lab">窗口长度</span><input class="inp cfg-sel" type="number" min="1" data-k="win" value="${c.win}" style="width:72px"><span class="grp-lab">归窗字段</span><select class="sel cfg-sel" data-k="winField">${opt(times,c.winField,c.winField?null:'请选择')}</select></div></div>
- <div class="form-row"><div class="lab">6 过滤条件</div><div class="ctl bare flt-wrap">${fltRows(c).map(([k,lab,on,opts,sel])=>`<div class="flt-it"><span class="grp-lab">${esc(lab)}${on?'':'（已停用）'}</span>${mselHtml('aFl_'+k,opts,sel,'不限')}</div>`).join('')||'<span class="muted">数据字典中没有可选的过滤字段</span>'}</div></div>
+ <div class="form-row"><div class="lab">6 过滤条件</div><div class="ctl bare flt-wrap">${renderFactorFilters(c)}</div></div>
  <div class="form-row"><div class="lab">7 去重键</div><div class="ctl">${DEDUPS.map(([k,l])=>rd('dedup',k,c.dedup===k,k==='none'?l:`<code>${l}</code>`)).join('')}</div></div>
  <div class="form-row"><div class="lab">8 切片维度</div><div class="ctl sl-wrap">${sliceBox(c,form)}</div></div>`;
  const box=$('cfgBox');
@@ -1809,6 +1819,14 @@ function drawCfg(f){const form=S.edit.form,c=form.cfg;normSlices(c);const avail=
  box.oninput=e=>{if(e.target.dataset.k==='win')onCfg(e)};box.onchange=e=>{if(e.target.dataset.k!=='win')onCfg(e)};
  autoCode(f)}
 /* 过滤条件下拉：启用的字段都列出；已停用的字段、取值只在因子已选时保留并标「已停用」 */
+function renderFactorFilters(c){
+ const rows=fltRows(c);
+ const compact=new Set(['series_type','sport_id']);
+ const item=([k,lab,on,opts,sel])=>`<div class="flt-it"><span class="grp-lab">${esc(lab)}${on?'':'（已停用）'}</span>${mselHtml('aFl_'+k,opts,sel,'不限')}</div>`;
+ if(!rows.length)return '<span class="muted">数据字典中没有可选的过滤字段</span>';
+ const pair=rows.filter(([k])=>compact.has(k));
+ return rows.map((row,i)=>!compact.has(row[0])?item(row):rows.findIndex(([k])=>compact.has(k))===i?`<div class="flt-pair">${pair.map(item).join('')}</div>`:'').join('');
+}
 function fltRows(c){return FILTERS.filter(x=>x[4]||(c.filters[x[0]]||[]).length).map(([k,fd,vals,lab,on])=>{const sel=c.filters[k]||[];return [k,lab,on,vals.filter(v=>v[2]||sel.includes(v[0])).map(([v,l,vo])=>[v,vo?l:l+'（已停用）']),sel]})}
 /* 换主题或类别后，自动取消该类别不可用的切片维度，不阻断保存 */
 function pruneSlices(form){const c=form.cfg,cd=catDims(form),gone=Object.keys(c.sliceCfg||{}).filter(k=>!cd.includes(k));if(!gone.length)return;gone.forEach(k=>delete c.sliceCfg[k]);normSlices(c);toast('已取消勾选'+gone.map(k=>'「'+((dimOf(k)||{}).label||k)+'」').join('')+'：「'+form.cat+'」不可用')}
