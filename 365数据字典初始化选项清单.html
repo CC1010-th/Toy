@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#365 数据字典初始化选项清单</title>
+<style>
+body{margin:36px auto;padding:0 20px;max-width:1080px;font:15px/1.65 system-ui,sans-serif;color:#17243b}h1{font-size:26px}h2{font-size:19px;margin-top:28px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #dce3ed;padding:7px 10px;text-align:left}th{background:#f5f7fa}td{overflow-wrap:anywhere}
+</style>
+<main>
+<h1 id="section">#365 数据字典初始化选项清单</h1>
+<p>2026-12-03。依据 #365 的 2026-11-30 PRD 与原型内置初始配置整理，供研发初始化。共 4 个内置字典、48 条选项，含父级选项。</p>
+<ul>
+<li>先创建字典，再按父级在前的顺序初始化选项。父子关系按编码关联。因子类别与切片维度的适用关系不纳入默认初始化。</li>
+<li>初始状态统一为启用。排序为同级内排序，按原型每 10 递增。过滤取值按原始枚举保留，编码与实际取值分别存储。</li>
+<li>现有原型仅预置足球、篮球两个球种。如需其他球种，应先核对来源枚举和本期范围。原型临时新增选项「22」不在初始化范围内。</li>
+<li>数据字段中的 o、d 分别对应 t_order、t_order_detail。注单金额区间维度在原型无绑定字段，分档依据为单笔投注金额（人民币元），实际加工字段由研发对照因子口径核实。</li>
+</ul>
+<h2 id="section-1">字典</h2>
+<table>
+<thead>
+<tr>
+<th>字典</th>
+<th>编码</th>
+<th>结构</th>
+<th style="text-align: right;">选项数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>业务归属</td>
+<td>business_owner</td>
+<td>平铺</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>变量分类</td>
+<td>variable_category</td>
+<td>联动</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td>切片维度</td>
+<td>slice_dimension</td>
+<td>联动</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>过滤条件</td>
+<td>filter_condition</td>
+<td>联动</td>
+<td style="text-align: right;">13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-2">业务归属</h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>编码</th>
+<th>上级编码</th>
+<th style="text-align: right;">同级排序</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>风控</td>
+<td>risk</td>
+<td>—</td>
+<td style="text-align: right;">10</td>
+<td>—</td>
+</tr>
+<tr>
+<td>运营</td>
+<td>operations</td>
+<td>—</td>
+<td style="text-align: right;">20</td>
+<td>—</td>
+</tr>
+<tr>
+<td>财务</td>
+<td>finance</td>
+<td>—</td>
+<td style="text-align: right;">30</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-3">变量分类</h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>编码</th>
+<th>上级编码</th>
+<th style="text-align: right;">同级排序</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>账号基础信息</td>
+<td>account_info</td>
+<td>—</td>
+<td style="text-align: right;">10</td>
+<td>—</td>
+</tr>
+<tr>
+<td>账号基础信息</td>
+<td>account_info_01</td>
+<td>account_info</td>
+<td style="text-align: right;">10</td>
+<td>—</td>
+</tr>
+<tr>
+<td>转化</td>
+<td>account_info_02</td>
+<td>account_info</td>
+<td style="text-align: right;">20</td>
+<td>—</td>
+</tr>
+<tr>
+<td>回购</td>
+<td>account_info_03</td>
+<td>account_info</td>
+<td style="text-align: right;">30</td>
+<td>—</td>
+</tr>
+<tr>
+<td>留存</td>
+<td>account_info_04</td>
+<td>account_info</td>
+<td style="text-align: right;">40</td>
+<td>—</td>
+</tr>
+<tr>
+<td>流失</td>
+<td>account_info_05</td>
+<td>account_info</td>
+<td style="text-align: right;">50</td>
+<td>—</td>
+</tr>
+<tr>
+<td>投注行为-足球单关</td>
+<td>football_single</td>
+<td>—</td>
+<td style="text-align: right;">20</td>
+<td>—</td>
+</tr>
+<tr>
+<td>货量</td>
+<td>football_single_01</td>
+<td>football_single</td>
+<td style="text-align: right;">10</td>
+<td>—</td>
+</tr>
+<tr>
+<td>活跃度</td>
+<td>football_single_02</td>
+<td>football_single</td>
+<td style="text-align: right;">20</td>
+<td>—</td>
+</tr>
+<tr>
+<td>连续性</td>
+<td>football_single_03</td>
+<td>football_single</td>
+<td style="text-align: right;">30</td>
+<td>—</td>
+</tr>
+<tr>
+<td>同日投注</td>
+<td>football_single_04</td>
+<td>football_single</td>
+<td style="text-align: right;">40</td>
+<td>—</td>
+</tr>
+<tr>
+<td>贡献度</td>
+<td>football_single_05</td>
+<td>football_single</td>
+<td style="text-align: right;">50</td>
+<td>—</td>
+</tr>
+<tr>
+<td>玩法偏好</td>
+<td>football_single_06</td>
+<td>football_single</td>
+<td style="text-align: right;">60</td>
+<td>—</td>
+</tr>
+<tr>
+<td>金额偏好</td>
+<td>football_single_07</td>
+<td>football_single</td>
+<td style="text-align: right;">70</td>
+<td>—</td>
+</tr>
+<tr>
+<td>外币投注</td>
+<td>football_single_08</td>
+<td>football_single</td>
+<td style="text-align: right;">80</td>
+<td>—</td>
+</tr>
+<tr>
+<td>提前结算</td>
+<td>football_single_09</td>
+<td>football_single</td>
+<td style="text-align: right;">90</td>
+<td>—</td>
+</tr>
+<tr>
+<td>单枪满额</td>
+<td>football_single_10</td>
+<td>football_single</td>
+<td style="text-align: right;">100</td>
+<td>—</td>
+</tr>
+<tr>
+<td>投注前</td>
+<td>football_single_11</td>
+<td>football_single</td>
+<td style="text-align: right;">110</td>
+<td>—</td>
+</tr>
+<tr>
+<td>拒单率（拒单数／注单提交数）</td>
+<td>football_single_12</td>
+<td>football_single</td>
+<td style="text-align: right;">120</td>
+<td>—</td>
+</tr>
+<tr>
+<td>取消率（取消数／注单数）</td>
+<td>football_single_13</td>
+<td>football_single</td>
+<td style="text-align: right;">130</td>
+<td>—</td>
+</tr>
+<tr>
+<td>市场报价</td>
+<td>football_single_14</td>
+<td>football_single</td>
+<td style="text-align: right;">140</td>
+<td>—</td>
+</tr>
+<tr>
+<td>赔率偏好</td>
+<td>football_single_15</td>
+<td>football_single</td>
+<td style="text-align: right;">150</td>
+<td>—</td>
+</tr>
+<tr>
+<td>让球投注组合</td>
+<td>football_single_16</td>
+<td>football_single</td>
+<td style="text-align: right;">160</td>
+<td>—</td>
+</tr>
+<tr>
+<td>大小球投注组合</td>
+<td>football_single_17</td>
+<td>football_single</td>
+<td style="text-align: right;">170</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1X2（独赢）投注组合</td>
+<td>football_single_18</td>
+<td>football_single</td>
+<td style="text-align: right;">180</td>
+<td>—</td>
+</tr>
+<tr>
+<td>波胆投注组合</td>
+<td>football_single_19</td>
+<td>football_single</td>
+<td style="text-align: right;">190</td>
+<td>—</td>
+</tr>
+<tr>
+<td>盈利</td>
+<td>football_single_20</td>
+<td>football_single</td>
+<td style="text-align: right;">200</td>
+<td>—</td>
+</tr>
+<tr>
+<td>盈利率（盈利／总货量）</td>
+<td>football_single_21</td>
+<td>football_single</td>
+<td style="text-align: right;">210</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-4">切片维度</h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>编码</th>
+<th>上级编码</th>
+<th style="text-align: right;">同级排序</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赛事阶段</td>
+<td>match_type</td>
+<td>—</td>
+<td style="text-align: right;">10</td>
+<td>字段 d.match_type</td>
+</tr>
+<tr>
+<td>玩法</td>
+<td>play</td>
+<td>—</td>
+<td style="text-align: right;">20</td>
+<td>字段 d.play_id</td>
+</tr>
+<tr>
+<td>联赛等级</td>
+<td>tournament_level</td>
+<td>—</td>
+<td style="text-align: right;">30</td>
+<td>字段 d.tournament_level</td>
+</tr>
+<tr>
+<td>注单金额区间</td>
+<td>stake_band</td>
+<td>—</td>
+<td style="text-align: right;">40</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-5">过滤条件</h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>编码</th>
+<th>上级编码</th>
+<th style="text-align: right;">同级排序</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>注单状态</td>
+<td>order_status</td>
+<td>—</td>
+<td style="text-align: right;">10</td>
+<td>字段 o.order_status</td>
+</tr>
+<tr>
+<td>成功未结算</td>
+<td>order_status_0</td>
+<td>order_status</td>
+<td style="text-align: right;">10</td>
+<td>取值 0</td>
+</tr>
+<tr>
+<td>成功已结算</td>
+<td>order_status_1</td>
+<td>order_status</td>
+<td style="text-align: right;">20</td>
+<td>取值 1</td>
+</tr>
+<tr>
+<td>取消</td>
+<td>order_status_2</td>
+<td>order_status</td>
+<td style="text-align: right;">30</td>
+<td>取值 2</td>
+</tr>
+<tr>
+<td>待确认</td>
+<td>order_status_3</td>
+<td>order_status</td>
+<td style="text-align: right;">40</td>
+<td>取值 3</td>
+</tr>
+<tr>
+<td>拒单</td>
+<td>order_status_4</td>
+<td>order_status</td>
+<td style="text-align: right;">50</td>
+<td>取值 4</td>
+</tr>
+<tr>
+<td>撤单</td>
+<td>order_status_5</td>
+<td>order_status</td>
+<td style="text-align: right;">60</td>
+<td>取值 5</td>
+</tr>
+<tr>
+<td>串关类型</td>
+<td>series_type</td>
+<td>—</td>
+<td style="text-align: right;">20</td>
+<td>字段 o.series_type</td>
+</tr>
+<tr>
+<td>单关</td>
+<td>series_type_1</td>
+<td>series_type</td>
+<td style="text-align: right;">10</td>
+<td>取值 1</td>
+</tr>
+<tr>
+<td>串关</td>
+<td>series_type_2</td>
+<td>series_type</td>
+<td style="text-align: right;">20</td>
+<td>取值 2</td>
+</tr>
+<tr>
+<td>球种</td>
+<td>sport_id</td>
+<td>—</td>
+<td style="text-align: right;">30</td>
+<td>字段 d.sport_id</td>
+</tr>
+<tr>
+<td>足球</td>
+<td>sport_id_1</td>
+<td>sport_id</td>
+<td style="text-align: right;">10</td>
+<td>取值 1</td>
+</tr>
+<tr>
+<td>篮球</td>
+<td>sport_id_2</td>
+<td>sport_id</td>
+<td style="text-align: right;">20</td>
+<td>取值 2</td>
+</tr>
+</tbody>
+</table>
+<p>赛事阶段与注单金额区间仅初始化维度本身。早盘分时段、早盘按天、5大档、18细档为原型示意，不作为默认导入项。</p>
+<h2 id="section-6">过滤条件来源</h2>
+<p>三个过滤字段来自足球单关因子的计算口径。长清单 1120 使用成功单关的状态 0、1，拒单状态 4，取消相关候选状态 2、5，单关 1、足球 1，并出现篮球 2。原型展示的注单状态中文含义参考赔率源模拟 PRD 的现有口径记录。串关类型 2 及未列出的串关、球种枚举，以研发核对的来源表枚举为准。以上依据见变量中心交接包决策日志。清单中的 10 个取值为原型预置候选，投产初始化前应与来源表枚举及业务范围核对。</p>
+
+</main></html>
