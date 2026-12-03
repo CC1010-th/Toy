@@ -1148,7 +1148,7 @@ const addEventListener=(t,f)=>window.addEventListener(t,f,{signal:__ac.signal});
 const __docOn=(t,f)=>document.addEventListener(t,f,{signal:__ac.signal});
 let __h='#'+(__start||'');
 const __notify=()=>__nav(__h.slice(1));
-__root.innerHTML="<div class=\"wrap\" id=\"view\"></div>\n\n<div class=\"mask\" id=\"mask\"><div class=\"modal\"><div class=\"modal-h\"><h3 id=\"mTitle\"></h3><button class=\"x\" id=\"mClose\" type=\"button\">×</button></div><div class=\"modal-b\" id=\"mBody\"></div><div class=\"modal-f\" id=\"mFoot\"></div></div></div>\n<div class=\"toast\" id=\"toast\"></div>";
+if(__root)__root.innerHTML="<div class=\"wrap\" id=\"view\"></div>\n\n<div class=\"mask\" id=\"mask\"><div class=\"modal\"><div class=\"modal-h\"><h3 id=\"mTitle\"></h3><button class=\"x\" id=\"mClose\" type=\"button\">×</button></div><div class=\"modal-b\" id=\"mBody\"></div><div class=\"modal-f\" id=\"mFoot\"></div></div></div>\n<div class=\"toast\" id=\"toast\"></div>";
 
 /* =====================================================================
    风控决策平台 · 因子目录（需求书 V1.0 第 3 章：3.1 因子查询、3.2 因子编辑）
@@ -1312,7 +1312,7 @@ FACTORS.forEach(f=>{f.pubAttrs=f.pubVer?attrsOf(f):null;f.pubCfgRec=f.cfgRec});
 (function(){const f=F('stake_per_bet_mean_7d');if(!f)return;f.cfg.winField='create_time';f.sql=genSQL({cfg:f.cfg,name:f.name,fixedCode:f.table+'.'+f.code});Object.assign(f,{ver:'v2.0',state:'待风控审核',editor:'demo_user_06',review:null,dev:null});
  f.flow.push(['11-25 10:20','demo_user_06','运行中 v1.1 → 草稿 v2.0','保存草稿：5 归窗字段'],['11-25 10:26','demo_user_06','草稿 → 待风控审核','提交审核（v2.0）'])})();
 /* 演示数据在切换演示身份、切换页面后保留，刷新页面才恢复初始数据 */
-if(window.__FCACHE)FACTORS=window.__FCACHE;else window.__FCACHE=FACTORS;
+if(window.__FCACHE)FACTORS=window.__FCACHE;else window.__FCACHE=FACTORS;if(!__root)return;
 const vn=f=>f.pubAttrs&&!isLive(f)?f.pubAttrs.name:f.name;
 const winLabel=f=>f.noWin?'—':(f.cfg.win+({hour:'小时',day:'天',week:'周',month:'月'})[f.cfg.period]);
 /* 因子搜索：类似联赛筛选，输入后模糊匹配名称或编码，不输入不展示选项 */
@@ -1704,7 +1704,7 @@ function act(a,f){
  if(a==='discard'){const nv=f.ver,ov=f.pubVer;openModal('放弃新版本',`放弃 <span class="mono">${f.code}</span> ${nv}？放弃后恢复为运行中的 ${ov}，${nv} 的修改内容不保留。`,[['取消'],['放弃','primary',()=>{const from=f.state;
   Object.assign(f,{cfg:clone(f.pubCfg),sql:f.pubSql,ver:ov,state:'运行中',review:null,dev:null,rej:null,cfgRec:f.pubCfgRec});if(f.pubAttrs)Object.assign(f,{name:f.pubAttrs.name,owners:[...f.pubAttrs.owners],theme:f.pubAttrs.theme,cat:f.pubAttrs.cat,desc:f.pubAttrs.desc});
   log(f,from+' '+nv+' → 运行中 '+ov,'放弃新版本 '+nv);S.edit.form=null;toast('已放弃 '+nv+'，恢复为运行中的 '+ov);go('list/detail/'+f.code)}]]);return}
- if(a==='del'){openModal('删除草稿',`确认删除草稿 <span class="mono">${f.code}</span>？删除后不可恢复。`,[['取消'],['删除','primary',()=>{FACTORS=FACTORS.filter(x=>x!==f);S.checked.delete(f.code);toast('草稿已删除');go('list')}]]);return}}
+ if(a==='del'){openModal('删除草稿',`确认删除草稿 <span class="mono">${f.code}</span>？删除后不可恢复。`,[['取消'],['删除','primary',()=>{FACTORS=window.__FCACHE=FACTORS.filter(x=>x!==f);S.checked.delete(f.code);toast('草稿已删除');go('list')}]]);return}}
 function log(f,stateTxt,why){f.flow.push([NOW(),S.role,stateTxt,why])}
 /* 备注/工单号：研发审核时填写，发布前可修改；有变化才记流转 */
 function setNote(f,n){const d=f.dev||(f.dev={by:'',at:'',note:''});if((d.note||'')===n)return false;d.note=n;log(f,'待研发发布 · 修改备注/工单号',n||'清空备注/工单号');return true}
@@ -2787,7 +2787,7 @@ function updateChrome(){const st=sysState['risk-platform'];
  app.querySelectorAll('.sys-menu li.sub').forEach(li=>{const b=li.querySelector(':scope>[data-sys-toggle]');li.classList.toggle('has-sel',!!b&&menuPath(SYS[curSys()].menu,st.key).includes(b.dataset.sysToggle.split('|')[1]))});document.getElementById('sysTitle').textContent=RP[st.key].name;document.getElementById('sysCrumb').innerHTML=crumbHtml();document.title=RP[st.key].name+' · '+SYS[curSys()].name}
 const APP_ROOT={factor:'pg-factor',sysmgmt:'pg-sysmgmt',dict:'pg-dict'},APP_CLASS={"factor": "", "sysmgmt": "", "dict": ""};
 const APP_KIND={factor:{list:'factor-query',value:'factor-value',_:'factor-query'},sysmgmt:{resource:'resource-manage',dataResource:'data-resource',dept:'dept-manage',user:'user-manage',role:'role-permission',log:'audit-log',_:'resource-manage'},dict:{list:'data-dict',_:'data-dict'}};
-const MOUNT={factor:mount_factor,sysmgmt:mount_sysmgmt,dict:mount_dict};
+const MOUNT={factor:mount_factor,sysmgmt:mount_sysmgmt,dict:(...args)=>{if(!window.__FCACHE)mount_factor(null);return mount_dict(...args)}};
 let mounted=null;// {app, api}
 function localHash(){const st=sysState['risk-platform'],p=RP[st.key];return p.kind+(st.sub?'/'+st.sub:'')}
 function unmountApp(){if(mounted){try{mounted.api.unmount()}catch(err){}mounted=null}}
