@@ -870,8 +870,9 @@ body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFon
 
 /* 数据字典页面 */
 #pg-dict .dsub{font-size:12px;color:#6f7b90;line-height:1.6}
-#pg-dict .dback{margin:0 0 14px}
-#pg-dict .dback .btn{min-height:40px;padding:0 16px;font-weight:600}
+#pg-dict .dback{margin:0 0 12px}
+#pg-dict .dback .btn{display:inline-flex;align-items:center;gap:8px}
+#pg-dict .dback .btn::before{content:'';width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:3px}
 #pg-dict .dctx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 16px;margin-bottom:16px;background:#f8fafd;border:1px solid #e7ecf3;border-radius:8px;color:#53627c}
 #pg-dict .dctx b{font-size:16px;color:#17243b}
 #pg-dict .dnode{display:flex;align-items:flex-start;gap:6px}
@@ -2596,7 +2597,7 @@ function valCell(it){const k=KIND_OF(it);
 const canChild=(it,d)=>d.kind==='tree'||(d.kind==='linked'&&!it.parent);
 const opsOf=(it,d)=>`<button class="link" data-ed="${it.id}" type="button">编辑</button>${canChild(it,d)?`<button class="link" data-add="${it.id}" type="button">新增下级</button>`:''}<button class="link" data-sw="${it.id}" type="button">${it.on?'停用':'启用'}</button>${!D.kids(d.code,it.id).length&&refN(it)===0&&!(KIND_OF(it)==='dim'&&D.catsUsing(it.code).length)?`<button class="link" data-del="${it.id}" type="button">删除</button>`:''}`;
 function drawItems(){const d=D.dict(S.code);if(!d)return go('list');const dc=d.code,M=canManage(),rows=rowsOf(dc),hier=d.kind!=='flat',iq=S.iq;
- $('view').innerHTML=`<div class="dback"><button class="btn" data-back="1" type="button">← 返回字典清单</button></div>
+ $('view').innerHTML=`<div class="dback"><button class="btn" data-back="1" type="button">返回字典清单</button></div>
  <div class="dctx"><b>${esc(d.name)}</b><span class="mono">${esc(dc)}</span><span>${STRUCTURE_LAB[structureOf(d)]}</span><span>${D.items(dc).length} 个选项</span><span>${esc(d.usage||'尚未绑定业务页面')}</span>${dictOn(d)?'':'<span class="dtag off">字典已停用</span>'}</div>
  <div class="filter">
   <div class="field"><label>选项名称 / 编码</label><input class="inp" id="iKw" value="${esc(iq.kw)}" placeholder="请输入"></div>
@@ -2672,7 +2673,7 @@ function drawFit(){const dims=dimItems(),ths=D.kids('variable_category',null),ed
  const head=`<tr><th class="l" style="width:300px">类别</th>${dims.map(d=>`<th style="width:${Math.max(120,[...d.label].length*15+24)}px;white-space:nowrap">${esc(d.label)}${d.on?'':'<div class="dsub">已停用</div>'}</th>`).join('')}<th></th></tr>`;
  const body=ths.map(th=>{const cs=D.kids('variable_category',th.id);return `<tr class="dgrp"><td class="l" colspan="${dims.length+2}">${esc(th.label)}<span class="dsub">${cs.length} 个类别${th.on?'':' · 已停用'}</span></td></tr>`
   +cs.map(c=>`<tr${D.usable(c)?'':' class="off"'}><td class="l">${esc(c.label)}</td>${dims.map(d=>{const on=(c.dims||[]).includes(d.code);return `<td>${ed?`<input type="checkbox" data-fk="${c.id}|${d.code}"${on?' checked':''}>`:on?'<span class="dyes">✓</span>':'<span class="dmuted">—</span>'}</td>`}).join('')}<td></td></tr>`).join('')}).join('');
- $('view').innerHTML=`<div class="dback"><button class="btn" data-open="${from.code}" type="button">← 返回${esc(from.name)}选项</button></div><div class="dcard"><div class="dcard-h"><b>适用类别</b><span class="dsub">共 ${all.length} 个类别</span>${canManage()?(ed?'<button class="btn sm" data-fit="cancel" type="button">取 消</button><button class="btn primary" data-fit="save" type="button">保 存</button>':'<button class="btn primary" data-fit="edit" type="button">编 辑</button>'):''}</div><div class="dtbl dfit"><table class="tbl dmx"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`}
+ $('view').innerHTML=`<div class="dback"><button class="btn" data-open="${from.code}" type="button">返回${esc(from.name)}选项</button></div><div class="dcard"><div class="dcard-h"><b>适用类别</b><span class="dsub">共 ${all.length} 个类别</span>${canManage()?(ed?'<button class="btn sm" data-fit="cancel" type="button">取 消</button><button class="btn primary" data-fit="save" type="button">保 存</button>':'<button class="btn primary" data-fit="edit" type="button">编 辑</button>'):''}</div><div class="dtbl dfit"><table class="tbl dmx"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`}
 function saveFit(){const sel={};$('view').querySelectorAll('[data-fk]').forEach(x=>{const [id,c]=x.dataset.fk.split('|');sel[id]=sel[id]||[];if(x.checked)sel[id].push(c)});
  let n=0,nGone=0;Object.entries(sel).forEach(([id,arr])=>{const it=D.byId(id),old=dimOrd(it.dims),nw=dimOrd(arr);if(old.join(',')===nw.join(','))return;n++;
   const gone=old.filter(c=>!nw.includes(c));if(gone.length)nGone+=(D.refs(it)||[]).filter(f=>gone.some(c=>((f.cfg||{}).slices||[]).includes(c))).length;
