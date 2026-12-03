@@ -2521,6 +2521,8 @@ const D=DICT_DB,me=()=>PERM_DB.demo.role,canManage=()=>PERM_DB.resOf(me()).has(2
 function addLog(type,obj,rec){PERM_DB.LOGS.unshift({id:PERM_DB.LOGS.length,time:NOW(),acc:me(),type,obj,ip:'192.0.2.33',rec:rec||''})}
 /* 数据字典沿用标准结构：字典清单 → 字典选项（树形）；选项统一有名称、编码、上级、排序、状态、说明，各字典的取值配置放在选项表单下方 */
 const KIND_LAB={flat:'单级选项',linked:'两级联动',tree:'树形'};
+const STRUCTURE_LAB={...KIND_LAB,slice_dimension:'维度与粒度方案',filter_condition:'字段与枚举值'};
+const structureOf=d=>d.builtin&&Object.hasOwn(STRUCTURE_LAB,d.code)?d.code:d.kind;
 D.DICTS.forEach(d=>{if(d.on===undefined)d.on=true;d.builtin=true});
 const S={view:'list',code:null,q:{kw:'',kind:'',st:''},iq:{kw:'',st:''},fold:new Set(),fitEd:false,fitFrom:'slice_dimension'};
 const touch=(dc,it)=>{const n=NOW();if(it){it.mt=n;it.mby=me()}const d=D.dict(dc);d.mt=n;d.mby=me()};
@@ -2545,19 +2547,19 @@ const pathOf=it=>{const a=[];let x=it;while(x){a.unshift(x.label);x=x.parent?D.b
 const sel=(id,opts,v,w)=>`<select class="sel" id="${id}"${w?` style="width:${w}px"`:''}>${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
 
 /* ---------- 字典清单 ---------- */
-function drawDicts(){const q=S.q,k=q.kw.trim().toLowerCase(),M=canManage(),list=D.DICTS.filter(d=>(!k||(d.name+' '+d.code).toLowerCase().includes(k))&&(!q.kind||d.kind===q.kind)&&(!q.st||(q.st==='on')===dictOn(d)));
+function drawDicts(){const q=S.q,k=q.kw.trim().toLowerCase(),M=canManage(),list=D.DICTS.filter(d=>(!k||(d.name+' '+d.code).toLowerCase().includes(k))&&(!q.kind||structureOf(d)===q.kind)&&(!q.st||(q.st==='on')===dictOn(d)));
  $('view').innerHTML=`<div class="filter">
   <div class="field"><label>字典名称 / 编码</label><input class="inp" id="qKw" value="${esc(q.kw)}" placeholder="请输入"></div>
-  <div class="field"><label>字典结构</label>${sel('qKind',[['','全部'],...Object.entries(KIND_LAB)],q.kind)}</div>
+  <div class="field"><label>字典结构</label>${sel('qKind',[['','全部'],...Object.entries(STRUCTURE_LAB)],q.kind)}</div>
   <div class="field"><label>状态</label>${sel('qSt',[['','全部'],['on','启用'],['off','停用']],q.st)}</div>
   <button class="btn primary" data-q="go" type="button">查 询</button><button class="btn" data-q="reset" type="button">重 置</button></div>
  <div class="dcard"><div class="dcard-h"><b>字典清单</b><span class="dsub">共 ${list.length} 个字典</span>${M?'<button class="btn primary" data-dadd="1" type="button">新增字典</button>':''}</div>
- ${table([['字典名称 / 编码',220,1],['结构',100],['使用位置',0,1],['选项数',80],['状态',80],['最近更新',170],['操作',M?230:100]],list.map(d=>{const n=D.items(d.code).length;return `<tr${dictOn(d)?'':' class="off"'}><td class="l nw"><button class="link" data-open="${d.code}" type="button">${esc(d.name)}</button><div class="dsub mono">${esc(d.code)}</div></td><td>${KIND_LAB[d.kind]}</td><td class="l">${esc(d.usage||'尚未绑定业务页面')}</td><td>${n}</td><td><span class="dtag${dictOn(d)?'':' off'}">${dictOn(d)?'启用':'停用'}</span></td><td>${esc(d.mt||'—')}<div class="dsub">${esc(d.mby||'')}</div></td><td><button class="link" data-open="${d.code}" type="button">${M?'维护选项':'查看选项'}</button>${M?`<button class="link" data-ded="${d.code}" type="button">编辑</button><button class="link" data-dsw="${d.code}" type="button">${dictOn(d)?'停用':'启用'}</button>${!d.builtin&&!n?`<button class="link" data-ddel="${d.code}" type="button">删除</button>`:''}`:''}</td></tr>`}),'没有符合条件的字典')}</div>`}
+ ${table([['字典名称 / 编码',220,1],['结构',100],['使用位置',0,1],['选项数',80],['状态',80],['最近更新',170],['操作',M?230:100]],list.map(d=>{const n=D.items(d.code).length;return `<tr${dictOn(d)?'':' class="off"'}><td class="l nw"><button class="link" data-open="${d.code}" type="button">${esc(d.name)}</button><div class="dsub mono">${esc(d.code)}</div></td><td>${STRUCTURE_LAB[structureOf(d)]}</td><td class="l">${esc(d.usage||'尚未绑定业务页面')}</td><td>${n}</td><td><span class="dtag${dictOn(d)?'':' off'}">${dictOn(d)?'启用':'停用'}</span></td><td>${esc(d.mt||'—')}<div class="dsub">${esc(d.mby||'')}</div></td><td><button class="link" data-open="${d.code}" type="button">${M?'维护选项':'查看选项'}</button>${M?`<button class="link" data-ded="${d.code}" type="button">编辑</button><button class="link" data-dsw="${d.code}" type="button">${dictOn(d)?'停用':'启用'}</button>${!d.builtin&&!n?`<button class="link" data-ddel="${d.code}" type="button">删除</button>`:''}`:''}</td></tr>`}),'没有符合条件的字典')}</div>`}
 function editDict(d){const isNew=!d,locked=!isNew&&(d.builtin||D.items(d.code).length>0);
  openModal(isNew?'新增字典':'编辑字典',`<div class="form">
   ${field('字典名称',`<span class="cnt-wrap"><input class="inp" id="dName" value="${esc(d?d.name:'')}" maxlength="15" placeholder="请输入字典名称"><span class="cnt" id="dNameCnt"></span></span>`,1)}
   ${field('字典编码',isNew?'<input class="inp mono" id="dCode" maxlength="40" placeholder="小写字母、数字、下划线，如 match_scope">':`<span class="ro mono">${esc(d.code)}</span>`,1)}
-  ${field('字典结构',locked?`<span class="ro">${KIND_LAB[d.kind]}</span>`:sel('dKind',Object.entries(KIND_LAB),d?d.kind:'flat'),1)}
+  ${field('字典结构',locked?`<span class="ro">${STRUCTURE_LAB[structureOf(d)]}</span>`:sel('dKind',Object.entries(KIND_LAB),d?d.kind:'flat'),1)}
   ${field('使用位置',`<input class="inp" id="dUsage" value="${esc(d?d.usage:'')}" placeholder="选填，如：因子管理 › 业务归属">`)}
   ${field('说明',`<textarea class="inp ta" id="dNote" maxlength="200" placeholder="选填">${esc(d?d.note:'')}</textarea>`)}
  </div>`,[['取 消'],['确 定',()=>{const name=$('dName').value.trim(),code=isNew?$('dCode').value.trim():d.code,kind=locked?d.kind:$('dKind').value,usage=$('dUsage').value.trim(),note=$('dNote').value.trim();
@@ -2565,7 +2567,7 @@ function editDict(d){const isNew=!d,locked=!isNew&&(d.builtin||D.items(d.code).l
   if(D.DICTS.some(x=>x!==d&&x.name===name)){toast('字典名称重复');return false}
   if(isNew){if(!/^[a-z][a-z0-9_]*$/.test(code)){toast('字典编码只用小写字母、数字、下划线，以字母开头');return false}if(D.dict(code)){toast('字典编码重复');return false}
    D.DICTS.push({code,name,kind,usage,note,on:true,builtin:false,mt:NOW(),mby:me()});addLog('新增','数据字典->'+name,'编码 '+code+'；'+KIND_LAB[kind]);toast('新增成功')}
-  else{const ch=[];if(d.name!==name)ch.push(`名称 ${d.name} → ${name}`);if(d.kind!==kind)ch.push(`结构 ${KIND_LAB[d.kind]} → ${KIND_LAB[kind]}`);if((d.usage||'')!==usage)ch.push('使用位置');if((d.note||'')!==note)ch.push('说明');if(!ch.length){toast('没有修改');return false}
+  else{const ch=[];if(d.name!==name)ch.push(`名称 ${d.name} → ${name}`);if(d.kind!==kind)ch.push(`结构 ${STRUCTURE_LAB[structureOf(d)]} → ${KIND_LAB[kind]}`);if((d.usage||'')!==usage)ch.push('使用位置');if((d.note||'')!==note)ch.push('说明');if(!ch.length){toast('没有修改');return false}
    Object.assign(d,{name,kind,usage,note});touch(d.code);addLog('修改','数据字典->'+name,ch.join('；'));toast('修改成功')}
   render()},1]],'sm');
  {const n=$('dName'),c=()=>{$('dNameCnt').textContent=n.value.length+'/15'};n.addEventListener('input',c);c()}}
@@ -2589,7 +2591,7 @@ const canChild=(it,d)=>d.kind==='tree'||(d.kind==='linked'&&!it.parent);
 const opsOf=(it,d)=>`<button class="link" data-ed="${it.id}" type="button">编辑</button>${canChild(it,d)?`<button class="link" data-add="${it.id}" type="button">新增下级</button>`:''}<button class="link" data-sw="${it.id}" type="button">${it.on?'停用':'启用'}</button>${!D.kids(d.code,it.id).length&&refN(it)===0&&!(KIND_OF(it)==='dim'&&D.catsUsing(it.code).length)?`<button class="link" data-del="${it.id}" type="button">删除</button>`:''}`;
 function drawItems(){const d=D.dict(S.code);if(!d)return go('list');const dc=d.code,M=canManage(),rows=rowsOf(dc),hier=d.kind!=='flat',iq=S.iq;
  $('view').innerHTML=`<div class="dback"><button class="link" data-back="1" type="button">‹ 数据字典</button></div>
- <div class="dctx"><b>${esc(d.name)}</b><span class="mono">${esc(dc)}</span><span>${KIND_LAB[d.kind]}</span><span>${D.items(dc).length} 个选项</span><span>${esc(d.usage||'尚未绑定业务页面')}</span>${dictOn(d)?'':'<span class="dtag off">字典已停用</span>'}</div>
+ <div class="dctx"><b>${esc(d.name)}</b><span class="mono">${esc(dc)}</span><span>${STRUCTURE_LAB[structureOf(d)]}</span><span>${D.items(dc).length} 个选项</span><span>${esc(d.usage||'尚未绑定业务页面')}</span>${dictOn(d)?'':'<span class="dtag off">字典已停用</span>'}</div>
  <div class="filter">
   <div class="field"><label>选项名称 / 编码</label><input class="inp" id="iKw" value="${esc(iq.kw)}" placeholder="请输入"></div>
   <div class="field"><label>状态</label>${sel('iSt',[['','全部'],['on','可选'],['off','不可选']],iq.st)}</div>
