@@ -2520,7 +2520,7 @@ function confirmBox(title,text,fn){openModal(title,`<div class="confirm-txt"><sp
 const D=DICT_DB,me=()=>PERM_DB.demo.role,canManage=()=>PERM_DB.resOf(me()).has(2111);
 function addLog(type,obj,rec){PERM_DB.LOGS.unshift({id:PERM_DB.LOGS.length,time:NOW(),acc:me(),type,obj,ip:'192.0.2.33',rec:rec||''})}
 /* 数据字典沿用标准结构：字典清单 → 字典选项（树形）；选项统一有名称、编码、上级、排序、状态、说明，各字典的取值配置放在选项表单下方 */
-const KIND_LAB={flat:'平铺',linked:'两级联动',tree:'树形'};
+const KIND_LAB={flat:'单级选项',linked:'两级联动',tree:'树形'};
 D.DICTS.forEach(d=>{if(d.on===undefined)d.on=true;d.builtin=true});
 const S={view:'list',code:null,q:{kw:'',kind:'',st:''},iq:{kw:'',st:''},fold:new Set(),fitEd:false,fitFrom:'slice_dimension'};
 const touch=(dc,it)=>{const n=NOW();if(it){it.mt=n;it.mby=me()}const d=D.dict(dc);d.mt=n;d.mby=me()};
@@ -2558,14 +2558,15 @@ function editDict(d){const isNew=!d,locked=!isNew&&(d.builtin||D.items(d.code).l
   ${field('字典名称',`<span class="cnt-wrap"><input class="inp" id="dName" value="${esc(d?d.name:'')}" maxlength="15" placeholder="请输入字典名称"><span class="cnt" id="dNameCnt"></span></span>`,1)}
   ${field('字典编码',isNew?'<input class="inp mono" id="dCode" maxlength="40" placeholder="小写字母、数字、下划线，如 match_scope">':`<span class="ro mono">${esc(d.code)}</span>`,1)}
   ${field('字典结构',locked?`<span class="ro">${KIND_LAB[d.kind]}</span>`:sel('dKind',Object.entries(KIND_LAB),d?d.kind:'flat'),1)}
+  ${field('使用位置',`<input class="inp" id="dUsage" value="${esc(d?d.usage:'')}" placeholder="选填，如：因子管理 › 业务归属">`)}
   ${field('说明',`<textarea class="inp ta" id="dNote" maxlength="200" placeholder="选填">${esc(d?d.note:'')}</textarea>`)}
- </div>`,[['取 消'],['确 定',()=>{const name=$('dName').value.trim(),code=isNew?$('dCode').value.trim():d.code,kind=locked?d.kind:$('dKind').value,note=$('dNote').value.trim();
+ </div>`,[['取 消'],['确 定',()=>{const name=$('dName').value.trim(),code=isNew?$('dCode').value.trim():d.code,kind=locked?d.kind:$('dKind').value,usage=$('dUsage').value.trim(),note=$('dNote').value.trim();
   if(!name){toast('请填写字典名称');return false}
   if(D.DICTS.some(x=>x!==d&&x.name===name)){toast('字典名称重复');return false}
   if(isNew){if(!/^[a-z][a-z0-9_]*$/.test(code)){toast('字典编码只用小写字母、数字、下划线，以字母开头');return false}if(D.dict(code)){toast('字典编码重复');return false}
-   D.DICTS.push({code,name,kind,usage:'',note,on:true,builtin:false,mt:NOW(),mby:me()});addLog('新增','数据字典->'+name,'编码 '+code+'；'+KIND_LAB[kind]);toast('新增成功')}
-  else{const ch=[];if(d.name!==name)ch.push(`名称 ${d.name} → ${name}`);if(d.kind!==kind)ch.push(`结构 ${KIND_LAB[d.kind]} → ${KIND_LAB[kind]}`);if((d.note||'')!==note)ch.push('说明');if(!ch.length){toast('没有修改');return false}
-   Object.assign(d,{name,kind,note});touch(d.code);addLog('修改','数据字典->'+name,ch.join('；'));toast('修改成功')}
+   D.DICTS.push({code,name,kind,usage,note,on:true,builtin:false,mt:NOW(),mby:me()});addLog('新增','数据字典->'+name,'编码 '+code+'；'+KIND_LAB[kind]);toast('新增成功')}
+  else{const ch=[];if(d.name!==name)ch.push(`名称 ${d.name} → ${name}`);if(d.kind!==kind)ch.push(`结构 ${KIND_LAB[d.kind]} → ${KIND_LAB[kind]}`);if((d.usage||'')!==usage)ch.push('使用位置');if((d.note||'')!==note)ch.push('说明');if(!ch.length){toast('没有修改');return false}
+   Object.assign(d,{name,kind,usage,note});touch(d.code);addLog('修改','数据字典->'+name,ch.join('；'));toast('修改成功')}
   render()},1]],'sm');
  {const n=$('dName'),c=()=>{$('dNameCnt').textContent=n.value.length+'/15'};n.addEventListener('input',c);c()}}
 function toggleDict(d){const n=D.items(d.code).length,doIt=()=>{d.on=!d.on;touch(d.code);addLog('修改','数据字典->'+d.name+'->'+(d.on?'启用':'停用'));toast(d.on?'已启用':'已停用');render()};
