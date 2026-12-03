@@ -2529,7 +2529,12 @@ const touch=(dc,it)=>{const n=NOW();if(it){it.mt=n;it.mby=me()}const d=D.dict(dc
 const dictOn=d=>d.on!==false;
 const refN=it=>{const r=D.refs(it);return r?r.length:null};
 const refCell=it=>{const n=refN(it);return n===null?'—':n+' 个'};
-const stTag=it=>D.usable(it)?'<span class="dtag">可选</span>':it.on?'<span class="dtag off">上级或字典停用</span>':'<span class="dtag off">已停用</span>';
+function stTag(it){
+ if(!it.on)return '<span class="dtag off">停用</span>';
+ const dict=D.dict(it.dict),parent=it.parent?D.byId(it.parent):null;
+ const reason=dict&&dict.on===false?'字典已停用':parent&&!D.usable(parent)?'上级已停用':'';
+ return '<span class="dtag">启用</span>'+(reason?`<div class="dsub">不可选 · ${reason}</div>`:'');
+}
 const table=(head,rows,empty)=>rows.length?`<div class="dtbl"><table class="tbl"><thead><tr>${head.map(h=>`<th${h[1]?` style="width:${h[1]}px"`:''}${h[2]?' class="l"':''}>${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="empty">${empty}</div>`;
 const KIND_OF=it=>it.dict==='business_owner'?'owner':it.dict==='variable_category'?(it.parent?'cat':'theme'):it.dict==='slice_dimension'?(it.parent?'scheme':'dim'):it.dict==='filter_condition'?(it.parent?'fval':'ffield'):'item';
 const NOUN={owner:'业务归属',theme:'主题',cat:'类别',dim:'维度',scheme:'粒度方案',ffield:'过滤字段',fval:'取值',item:'选项'};
@@ -2576,7 +2581,7 @@ function toggleDict(d){const n=D.items(d.code).length,doIt=()=>{d.on=!d.on;touch
 
 /* ---------- 字典选项（树形） ---------- */
 function rowsOf(dc){const out=[],k=S.iq.kw.trim().toLowerCase(),st=S.iq.st,flt=!!(k||st);
- const hit=it=>(!k||(it.label+' '+it.code).toLowerCase().includes(k))&&(!st||(st==='on')===D.usable(it));
+ const hit=it=>(!k||(it.label+' '+it.code).toLowerCase().includes(k))&&(!st||(st==='on')===!!it.on);
  const keep=it=>hit(it)||D.kids(dc,it.id).some(keep);
  (function walk(p,dep){D.kids(dc,p).forEach(it=>{if(!keep(it))return;out.push([it,dep]);if(flt||!S.fold.has(it.id))walk(it.id,dep+1)})})(null,0);return out}
 function valCell(it){const k=KIND_OF(it);
@@ -2594,7 +2599,7 @@ function drawItems(){const d=D.dict(S.code);if(!d)return go('list');const dc=d.c
  <div class="dctx"><b>${esc(d.name)}</b><span class="mono">${esc(dc)}</span><span>${STRUCTURE_LAB[structureOf(d)]}</span><span>${D.items(dc).length} 个选项</span><span>${esc(d.usage||'尚未绑定业务页面')}</span>${dictOn(d)?'':'<span class="dtag off">字典已停用</span>'}</div>
  <div class="filter">
   <div class="field"><label>选项名称 / 编码</label><input class="inp" id="iKw" value="${esc(iq.kw)}" placeholder="请输入"></div>
-  <div class="field"><label>状态</label>${sel('iSt',[['','全部'],['on','可选'],['off','不可选']],iq.st)}</div>
+  <div class="field"><label>状态</label>${sel('iSt',[['','全部'],['on','启用'],['off','停用']],iq.st)}</div>
   <button class="btn primary" data-iq="go" type="button">查 询</button><button class="btn" data-iq="reset" type="button">重 置</button>${hier?'<button class="btn" data-fold-all="0" type="button">展开全部</button><button class="btn" data-fold-all="1" type="button">收起全部</button>':''}</div>
  <div class="dcard"><div class="dcard-h"><b>字典选项</b><span class="dsub">${rows.length} 行</span>${dc==='slice_dimension'||dc==='variable_category'?'<button class="btn sm" data-fitgo="1" type="button">适用类别</button>':''}${M?'<button class="btn primary" data-add="" type="button">新增选项</button>':''}</div>
  ${table([['选项名称 / 编码',290,1],['取值说明',0,1],['排序',70],['状态',130],['引用因子',90],['操作',M?230:60]],rows.map(([it,dep])=>{const ks=D.kids(dc,it.id).length;return `<tr${D.usable(it)?'':' class="off"'}><td class="l nw"><div class="dnode" style="padding-left:${dep*22}px">${hier?(ks?`<button class="dtog" data-fold="${it.id}" type="button" aria-label="${S.fold.has(it.id)?'展开':'收起'}">${S.fold.has(it.id)?'＋':'－'}</button>`:'<span class="dtog-sp"></span>'):''}<div><span class="dlab">${esc(it.label)}</span><div class="dsub mono">${esc(it.code)}</div></div></div></td><td class="l">${valCell(it)}</td><td>${it.sort}</td><td>${stTag(it)}</td><td>${refCell(it)}</td><td>${M?opsOf(it,d):'—'}</td></tr>`}),iq.kw||iq.st?'没有符合条件的选项':'还没有选项')}</div>`}
