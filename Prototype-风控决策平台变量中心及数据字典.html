@@ -2526,7 +2526,7 @@ const S={view:'list',code:null,q:{kw:'',kind:'',st:''},iq:{kw:'',st:''},fold:new
 const touch=(dc,it)=>{const n=NOW();if(it){it.mt=n;it.mby=me()}const d=D.dict(dc);d.mt=n;d.mby=me()};
 const dictOn=d=>d.on!==false;
 const refN=it=>{const r=D.refs(it);return r?r.length:null};
-const refCell=it=>{const n=refN(it);return n?`<button class="link" data-ref="${it.id}" type="button">${n} 个</button>`:'—'};
+const refCell=it=>{const n=refN(it);return n===null?'—':n+' 个'};
 const stTag=it=>D.usable(it)?'<span class="dtag">可选</span>':it.on?'<span class="dtag off">上级或字典停用</span>':'<span class="dtag off">已停用</span>';
 const table=(head,rows,empty)=>rows.length?`<div class="dtbl"><table class="tbl"><thead><tr>${head.map(h=>`<th${h[1]?` style="width:${h[1]}px"`:''}${h[2]?' class="l"':''}>${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="empty">${empty}</div>`;
 const KIND_OF=it=>it.dict==='business_owner'?'owner':it.dict==='variable_category'?(it.parent?'cat':'theme'):it.dict==='slice_dimension'?(it.parent?'scheme':'dim'):it.dict==='filter_condition'?(it.parent?'fval':'ffield'):'item';
@@ -2655,8 +2655,6 @@ function toggle(it){const kind=KIND_OF(it),n=refN(it),ch=D.kids(it.dict,it.id).l
  if(!it.on)return doIt();
  confirmBox('停用确认',`确定停用${NOUN[kind]}「${esc(it.label)}」？停用后新增、编辑因子时不能再选。${n?`<br>已有 ${n} 个因子使用，这些因子保留该选项，并标「已停用」。`:''}${ch?'<br>下级选项也不能再选。':''}`,doIt)}
 function delItem(it){confirmBox('删除确认',`确定删除「${esc(pathOf(it))}」？删除后不能恢复。`,()=>{D.ITEMS.splice(D.ITEMS.indexOf(it),1);touch(it.dict);addLog('删除','数据字典->'+D.dict(it.dict).name+'->'+pathOf(it).replace(/ \/ /g,'->'));toast('已删除');render()})}
-function showRefs(it){const r=D.refs(it)||[];
- openModal('使用「'+it.label+'」的因子',`<table class="tbl"><thead><tr><th style="width:60px">序号</th><th class="l">因子名称</th><th class="l">因子编码</th><th style="width:100px">状态</th></tr></thead><tbody>${r.map((f,i)=>`<tr><td>${i+1}</td><td class="l">${esc(f.name)}</td><td class="l mono">${esc(String(f.code).split('.').pop())}</td><td>${esc(f.state)}</td></tr>`).join('')}</tbody></table>`,[['关 闭',null,1]])}
 function showCats(dm){const r=D.catsUsing(dm.code);
  openModal('可按「'+dm.label+'」切片的类别',`<table class="tbl"><thead><tr><th style="width:60px">序号</th><th class="l">主题分类</th><th class="l">因子类别</th></tr></thead><tbody>${r.map((c,i)=>`<tr><td>${i+1}</td><td class="l">${esc(D.byId(c.parent).label)}</td><td class="l">${esc(c.label)}</td></tr>`).join('')}</tbody></table>`,[['关 闭',null,1]])}
 
@@ -2691,7 +2689,7 @@ $('view').onclick=e=>{const g=x=>e.target.closest('[data-'+x+']');let b;
  if(b=g('ed'))return editItem(S.code,D.byId(b.dataset.ed));
  if(b=g('sw'))return toggle(D.byId(b.dataset.sw));
  if(b=g('del'))return delItem(D.byId(b.dataset.del));
- if(b=g('ref'))return showRefs(D.byId(b.dataset.ref))};
+};
 $('view').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='qKw')$('view').querySelector('[data-q="go"]').click();if(e.target.id==='iKw')$('view').querySelector('[data-iq="go"]').click()});
 
 function render(){({list:drawDicts,items:drawItems,fit:drawFit})[S.view]();report()}
