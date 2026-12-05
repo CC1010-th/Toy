@@ -2521,8 +2521,8 @@ function confirmBox(title,text,fn){openModal(title,`<div class="confirm-txt"><sp
 
 const D=DICT_DB,me=()=>PERM_DB.demo.role,canManage=()=>PERM_DB.resOf(me()).has(2111);
 function addLog(type,obj,rec){PERM_DB.LOGS.unshift({id:PERM_DB.LOGS.length,time:NOW(),acc:me(),type,obj,ip:'192.0.2.33',rec:rec||''})}
-/* 数据字典沿用标准结构：字典清单 → 字典选项（树形）；选项统一有名称、编码、上级、排序、状态、说明，各字典的取值配置放在选项表单下方 */
-const KIND_LAB={flat:'单级选项',linked:'两级联动',tree:'树形'};
+/* 数据字典沿用标准结构：字典清单 → 字典选项；选项统一有名称、编码、上级、排序、状态、说明，各字典的取值配置放在选项表单下方 */
+const KIND_LAB={flat:'单级选项',linked:'两级联动'};
 const STRUCTURE_LAB={...KIND_LAB,slice_dimension:'维度与粒度方案',filter_condition:'字段与枚举值'};
 const structureOf=d=>d.builtin&&Object.hasOwn(STRUCTURE_LAB,d.code)?d.code:d.kind;
 D.DICTS.forEach(d=>{if(d.on===undefined)d.on=true;d.builtin=true});
@@ -2581,7 +2581,7 @@ function editDict(d){const isNew=!d,locked=!isNew&&(d.builtin||D.items(d.code).l
 function toggleDict(d){const n=D.items(d.code).length,doIt=()=>{d.on=!d.on;touch(d.code);addLog('修改','数据字典->'+d.name+'->'+(d.on?'启用':'停用'));toast(d.on?'已启用':'已停用');render()};
  if(!d.on)return doIt();confirmBox('停用确认',`确定停用字典「${esc(d.name)}」？停用后${n?'该字典的 '+n+' 个选项在新增、编辑因子时都不能再选；已选的因子保留并标「已停用」。':'不能再使用。'}`,doIt)}
 
-/* ---------- 字典选项（树形） ---------- */
+/* ---------- 字典选项 ---------- */
 function rowsOf(dc){const out=[],k=S.iq.kw.trim().toLowerCase(),st=S.iq.st,flt=!!(k||st);
  const hit=it=>(!k||(it.label+' '+it.code).toLowerCase().includes(k))&&(!st||(st==='on')===!!it.on);
  const keep=it=>hit(it)||D.kids(dc,it.id).some(keep);
